@@ -1,0 +1,504 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Giáng Sinh An Lành - Chào Công Chúa</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Charm:wght@400;700&family=Dancing+Script:wght@600;700&family=Mali:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="style.css?v=3" />
+</head>
+<body>
+  <!-- Background sky, stars & falling snow canvas -->
+  <canvas id="skyCanvas"></canvas>
+
+  <!-- Dedicated transparent canvas for the 3D particle Christmas tree (enables true front/back 3D orbiting!) -->
+  <canvas id="treeCanvas" aria-hidden="true"></canvas>
+
+  <!-- Subtle distant snowy hills at bottom (visible in passcode & tree scenes) -->
+  <div class="snow-hills" id="snowHills" aria-hidden="true">
+    <svg viewBox="0 0 1440 160" preserveAspectRatio="none">
+      <path
+        d="M0,110 C260,55 480,125 760,95 C1060,62 1260,112 1440,80 L1440,160 L0,160 Z"
+        fill="rgba(164, 189, 224, 0.14)"
+      />
+      <path
+        d="M0,130 C320,90 620,142 980,110 C1220,88 1360,125 1440,115 L1440,160 L0,160 Z"
+        fill="rgba(218, 232, 250, 0.16)"
+      />
+    </svg>
+  </div>
+
+  <!-- Floating glowing wireframe butterflies layer -->
+  <div id="butterflyLayer" aria-hidden="true"></div>
+
+  <!-- Top-right controls -->
+  <div class="top-controls">
+    <button
+      id="replayBtn"
+      class="circle-btn circle-btn-subtle"
+      type="button"
+      title="Xem lại từ đầu"
+      aria-label="Xem lại từ đầu"
+    >
+      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M3 12a9 9 0 1 0 3-6.7L3 8" />
+        <path d="M3 3v5h5" />
+      </svg>
+    </button>
+    <button
+      id="musicBtn"
+      class="circle-btn"
+      type="button"
+      title="Bật/Tắt nhạc"
+      aria-label="Bật hoặc tắt nhạc"
+    >
+      <svg class="icon-note" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M9 18V5l12-2v13" />
+        <circle cx="6" cy="18" r="3" />
+        <circle cx="18" cy="16" r="3" />
+      </svg>
+      <span class="music-slash" aria-hidden="true"></span>
+    </button>
+  </div>
+
+  <!-- Optional custom MP3 music (bỏ comment và điền file mp3 của bạn nếu muốn) -->
+  <!-- <audio id="bgAudio" src="nhac-giang-sinh.mp3" loop preload="auto"></audio> -->
+
+  <!-- ==================== SCENE 1: PASSCODE LOCK ==================== -->
+  <section id="scenePasscode" class="scene scene-active" aria-label="Màn hình nhập mật khẩu">
+    <div class="passcode-card" id="passcodeCard">
+      <!-- Fluffy snow cap along top border -->
+      <div class="snow-cap" aria-hidden="true">
+        <svg viewBox="0 0 560 44" preserveAspectRatio="none">
+          <path
+            d="M2,34 C10,12 42,6 88,16 C126,24 166,14 214,19 C252,23 280,10 318,17 C360,24 410,10 462,18 C504,24 540,12 558,34 C544,30 518,38 492,31 C462,24 432,37 398,30 C366,24 334,34 294,28 C258,23 224,35 188,28 C154,22 122,36 86,29 C54,23 26,34 2,34 Z"
+            fill="#f4f8ff"
+          />
+          <path
+            d="M14,28 C44,18 76,22 106,27 C144,33 174,20 218,24 C258,28 292,16 336,22 C376,27 424,18 470,24 C504,28 532,20 550,30"
+            fill="none"
+            stroke="rgba(186, 210, 240, 0.55)"
+            stroke-width="2"
+            stroke-linecap="round"
+          />
+        </svg>
+      </div>
+
+      <!-- Holly leaves & red berries centered on top -->
+      <div class="holly-crest" aria-hidden="true">
+        <svg viewBox="0 0 90 48" width="66" height="36">
+          <defs>
+            <linearGradient id="hollyLeaf" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#3a9d5d" />
+              <stop offset="100%" stop-color="#1b5e36" />
+            </linearGradient>
+          </defs>
+          <!-- Left leaf -->
+          <path
+            d="M44,24 C34,12 18,12 6,16 C12,22 10,27 4,31 C16,32 22,37 30,42 C35,34 40,30 44,24 Z"
+            fill="url(#hollyLeaf)"
+            stroke="#134527"
+            stroke-width="1"
+          />
+          <path d="M41,25 L14,22" stroke="#6cc286" stroke-width="1.2" opacity="0.6" />
+          <!-- Right leaf -->
+          <path
+            d="M46,24 C56,12 72,12 84,16 C78,22 80,27 86,31 C74,32 68,37 60,42 C55,34 50,30 46,24 Z"
+            fill="url(#hollyLeaf)"
+            stroke="#134527"
+            stroke-width="1"
+          />
+          <path d="M49,25 L76,22" stroke="#6cc286" stroke-width="1.2" opacity="0.6" />
+          <!-- 3 Red Berries -->
+          <circle cx="45" cy="18" r="5.5" fill="#d92b3a" />
+          <circle cx="43.5" cy="16.2" r="1.6" fill="#ff9ea6" />
+          <circle cx="40.5" cy="25.5" r="5.2" fill="#c0202f" />
+          <circle cx="39" cy="23.8" r="1.5" fill="#ff9ea6" />
+          <circle cx="49.5" cy="25.5" r="5.2" fill="#c0202f" />
+          <circle cx="48" cy="23.8" r="1.5" fill="#ff9ea6" />
+        </svg>
+      </div>
+
+      <div class="passcode-body">
+        <!-- Left Photo Frame -->
+        <div class="passcode-photo-wrap">
+          <div class="passcode-photo-frame">
+            <img id="coverPhoto" alt="Ảnh kỷ niệm" />
+          </div>
+        </div>
+
+        <!-- Right Keypad Panel -->
+        <div class="passcode-panel">
+          <h1 class="passcode-title">Nhập pass nha</h1>
+
+          <div class="passcode-dots" id="passcodeDots" aria-live="polite">
+            <span class="snow-dot" data-idx="0"></span>
+            <span class="snow-dot" data-idx="1"></span>
+            <span class="snow-dot" data-idx="2"></span>
+            <span class="snow-dot" data-idx="3"></span>
+          </div>
+
+          <div class="keypad" id="keypad">
+            <button type="button" class="key-btn" data-key="1">1</button>
+            <button type="button" class="key-btn" data-key="2">2</button>
+            <button type="button" class="key-btn" data-key="3">3</button>
+            <button type="button" class="key-btn" data-key="4">4</button>
+            <button type="button" class="key-btn" data-key="5">5</button>
+            <button type="button" class="key-btn" data-key="6">6</button>
+            <button type="button" class="key-btn" data-key="7">7</button>
+            <button type="button" class="key-btn" data-key="8">8</button>
+            <button type="button" class="key-btn" data-key="9">9</button>
+            <span class="key-spacer" aria-hidden="true"></span>
+            <button type="button" class="key-btn" data-key="0">0</button>
+            <button type="button" class="key-btn key-del" data-key="del" aria-label="Xóa">
+              <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round">
+                <path d="M18 6L6 18M6 6l12 12" />
+              </svg>
+            </button>
+          </div>
+          <p class="passcode-hint" id="passcodeHint">Gợi ý: 1111</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== SCENE 2: PARTICLE CHRISTMAS TREE ==================== -->
+  <section id="sceneTree" class="scene" aria-label="Cây thông Giáng sinh">
+    <button type="button" class="tree-hint" id="treeHint">Chạm để mở thiệp Giáng sinh</button>
+  </section>
+
+  <!-- ==================== SCENE 3: 3D ORBITING ENVELOPE & POLAROIDS ==================== -->
+  <section id="sceneGallery" class="orbit-scene" aria-label="Phong bì và ảnh kỷ niệm quay 3D quanh cây thông">
+    <!-- Floating Polaroid photos injected by JS -->
+    <div id="polaroidLayer"></div>
+
+    <!-- Red Envelope orbiting with the Polaroids in 3D space -->
+    <button
+      type="button"
+      class="envelope-wrapper"
+      id="envelopeBtn"
+      aria-label="Mở thư Giáng sinh"
+    >
+      <div class="envelope" id="envelope">
+        <!-- Back & inside pocket -->
+        <div class="env-back"></div>
+        <!-- Top open triangular flap -->
+        <div class="env-top-flap"></div>
+        <!-- Peeking vintage letter -->
+        <div class="env-letter" id="envLetter">
+          <span class="env-letter-title">Merry<br />Christmas!</span>
+          <span class="env-letter-heart" aria-hidden="true">❤</span>
+        </div>
+        <!-- Side & bottom front flaps -->
+        <div class="env-left-flap"></div>
+        <div class="env-right-flap"></div>
+        <div class="env-bottom-flap"></div>
+      </div>
+    </button>
+
+    <!-- Floating glowing cozy house button in space -->
+    <button
+      type="button"
+      class="floating-house-btn"
+      id="floatingHouseBtn"
+      aria-label="Chạm để gom tuyết thành ngôi nhà Team DOPS"
+      title="Chạm vào ngôi nhà Team DOPS"
+    >
+      <span class="house-aura" aria-hidden="true"></span>
+      <svg class="house-svg" viewBox="0 0 68 62" width="64" height="58" aria-hidden="true">
+        <defs>
+          <linearGradient id="roofWarm" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#e86f4c" />
+            <stop offset="55%" stop-color="#c94b3b" />
+            <stop offset="100%" stop-color="#8f2c27" />
+          </linearGradient>
+          <linearGradient id="wallWarm" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#fff0d4" />
+            <stop offset="100%" stop-color="#e8be82" />
+          </linearGradient>
+          <radialGradient id="winGlow" cx="50%" cy="50%" r="60%">
+            <stop offset="0%" stop-color="#fffbe0" />
+            <stop offset="65%" stop-color="#ffd257" />
+            <stop offset="100%" stop-color="#e89428" />
+          </radialGradient>
+          <linearGradient id="doorWarm" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#9e5a32" />
+            <stop offset="100%" stop-color="#5e321a" />
+          </linearGradient>
+        </defs>
+        <!-- Chimney with snow cap -->
+        <rect x="44" y="10" width="8" height="14" rx="1.2" fill="#9c4236" stroke="#ffd8b0" stroke-width="0.9" />
+        <rect x="42.5" y="8.5" width="11" height="3.8" rx="1.8" fill="#f8fbff" />
+        <!-- Soft smoke puffs -->
+        <circle cx="49" cy="5.2" r="2.2" fill="rgba(255,248,232,0.72)" />
+        <circle cx="53" cy="2.6" r="1.5" fill="rgba(255,248,232,0.52)" />
+        <!-- House main walls -->
+        <path
+          d="M15 28 L34 12 L53 28 L53 52 Q53 54 51 54 L17 54 Q15 54 15 52 Z"
+          fill="url(#wallWarm)"
+          stroke="#fff4dc"
+          stroke-width="1.2"
+        />
+        <!-- Attic round warm window -->
+        <circle cx="34" cy="24" r="4" fill="url(#winGlow)" stroke="#8c542c" stroke-width="1" />
+        <line x1="34" y1="20" x2="34" y2="28" stroke="#8c542c" stroke-width="0.8" />
+        <line x1="30" y1="24" x2="38" y2="24" stroke="#8c542c" stroke-width="0.8" />
+        <!-- Cozy pitched roof -->
+        <path
+          d="M6 31 L34 8 L62 31 L58 34 L34 14 L10 34 Z"
+          fill="url(#roofWarm)"
+          stroke="#ffd2ad"
+          stroke-width="1"
+          stroke-linejoin="round"
+        />
+        <!-- Fluffy snow lining along roof ridge -->
+        <path
+          d="M7 30.5 Q18 21 34 8.5 Q50 21 61 30.5 Q58 32 54.5 29 Q43 19.5 34 12 Q25 19.5 13.5 29 Q10 32 7 30.5 Z"
+          fill="#ffffff"
+          opacity="0.96"
+        />
+        <!-- Cozy arched front door -->
+        <path d="M29 54 L29 43 Q29 38.5 34 38.5 Q39 38.5 39 43 L39 54 Z" fill="url(#doorWarm)" stroke="#f6d5a4" stroke-width="0.9" />
+        <circle cx="36.8" cy="46.8" r="1" fill="#ffe178" />
+        <!-- Glowing left & right windows -->
+        <rect x="19" y="37" width="7.2" height="7.5" rx="1.2" fill="url(#winGlow)" stroke="#8c542c" stroke-width="0.9" />
+        <line x1="22.6" y1="37" x2="22.6" y2="44.5" stroke="#8c542c" stroke-width="0.7" />
+        <line x1="19" y1="40.8" x2="26.2" y2="40.8" stroke="#8c542c" stroke-width="0.7" />
+        <rect x="41.8" y="37" width="7.2" height="7.5" rx="1.2" fill="url(#winGlow)" stroke="#8c542c" stroke-width="0.9" />
+        <line x1="45.4" y1="37" x2="45.4" y2="44.5" stroke="#8c542c" stroke-width="0.7" />
+        <line x1="41.8" y1="40.8" x2="49" y2="40.8" stroke="#8c542c" stroke-width="0.7" />
+        <!-- Snowy ground base -->
+        <ellipse cx="34" cy="54.5" rx="25" ry="3.5" fill="#f3f8ff" opacity="0.9" />
+      </svg>
+      <span class="house-spark hs-1" aria-hidden="true"></span>
+      <span class="house-spark hs-2" aria-hidden="true"></span>
+      <span class="house-spark hs-3" aria-hidden="true"></span>
+      <span class="house-tooltip" aria-hidden="true">Ngôi nhà Team DOPS</span>
+    </button>
+
+    <p class="orbit-hint" id="orbitHint">Kéo ngang để xoay vòng 3D · Chạm ảnh, phong bì hoặc ngôi nhà</p>
+  </section>
+
+  <!-- ==================== SCENE 4: GATHERING COZY PARTICLE HOUSE ==================== -->
+  <section id="sceneHouse" class="scene" aria-label="Ngôi nhà ấm cúng Team DOPS">
+    <button type="button" class="tree-hint house-hint" id="houseHint">Chạm vào ngôi nhà để bung ra bầu trời sao</button>
+  </section>
+
+  <!-- ==================== MODAL: POLAROID LIGHTBOX ==================== -->
+  <div id="photoModal" class="modal-backdrop" aria-hidden="true">
+    <div class="lightbox-polaroid" id="lightboxPolaroid" role="dialog" aria-modal="true" aria-label="Xem ảnh phóng to">
+      <div class="clothespin clothespin-lg" aria-hidden="true">
+        <span class="pin-spring"></span>
+      </div>
+      <div class="lightbox-img-box">
+        <img id="lightboxImg" alt="Ảnh kỷ niệm phóng to" />
+      </div>
+      <p class="lightbox-caption" id="lightboxCaption"></p>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: OPEN CHRISTMAS CARD ==================== -->
+  <div id="cardModal" class="modal-backdrop card-backdrop" aria-hidden="true">
+    <div class="book-card-stage">
+      <div class="book-card" id="bookCard" role="dialog" aria-modal="true" aria-label="Thiệp chúc Giáng sinh">
+        <!-- Decorative stacked parchment edge -->
+        <div class="book-stack" aria-hidden="true"></div>
+
+        <!-- Left Page: Red satin ribbon bow & holly sprigs -->
+        <div class="card-page card-left">
+          <div class="ribbon-vertical" aria-hidden="true"></div>
+          <div class="card-holly-decor" aria-hidden="true">
+            <svg viewBox="0 0 260 360" preserveAspectRatio="xMidYMid slice">
+              <defs>
+                <linearGradient id="pineGrad" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0%" stop-color="#4e7a48" />
+                  <stop offset="100%" stop-color="#2c4f2b" />
+                </linearGradient>
+                <linearGradient id="ribbonRed" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0%" stop-color="#d43038" />
+                  <stop offset="48%" stop-color="#a6161e" />
+                  <stop offset="100%" stop-color="#760b12" />
+                </linearGradient>
+                <linearGradient id="ribbonHi" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#f05a5e" />
+                  <stop offset="50%" stop-color="#b81a22" />
+                  <stop offset="100%" stop-color="#6e0a10" />
+                </linearGradient>
+              </defs>
+
+              <!-- Top holly & pine twigs -->
+              <g opacity="0.9">
+                <path d="M90,72 Q120,30 175,18" fill="none" stroke="#6d563c" stroke-width="2" />
+                <path d="M95,62 Q132,38 164,46" fill="none" stroke="#476e42" stroke-width="1.5" />
+                <!-- Pine needles -->
+                <g stroke="#446d3d" stroke-width="1.7" stroke-linecap="round">
+                  <line x1="125" y1="42" x2="112" y2="18" />
+                  <line x1="132" y1="36" x2="128" y2="12" />
+                  <line x1="142" y1="31" x2="146" y2="10" />
+                  <line x1="152" y1="26" x2="165" y2="8" />
+                  <line x1="135" y1="40" x2="155" y2="28" />
+                  <line x1="146" y1="38" x2="174" y2="30" />
+                  <line x1="115" y1="50" x2="100" y2="26" />
+                </g>
+                <!-- Left top holly leaf cluster -->
+                <path d="M62,74 C44,50 22,52 10,60 C22,68 18,78 10,88 C28,84 42,92 54,102 C56,88 58,82 62,74 Z" fill="url(#pineGrad)" />
+                <path d="M74,80 C76,46 92,26 112,24 C104,40 112,48 122,52 C102,58 92,70 84,86 Z" fill="#527b4b" />
+                <path d="M40,94 C26,104 26,120 34,132 C42,120 50,124 58,128 C52,114 54,102 60,92 Z" fill="#3a6036" />
+                <!-- Berries -->
+                <circle cx="64" cy="70" r="6" fill="#be222a" />
+                <circle cx="62" cy="68" r="1.7" fill="#ff9ca0" />
+                <circle cx="72" cy="77" r="5" fill="#9c161d" />
+                <circle cx="57" cy="80" r="4.8" fill="#c92932" />
+                <circle cx="152" cy="48" r="3.4" fill="#c02028" />
+                <circle cx="160" cy="42" r="2.8" fill="#a81820" />
+                <circle cx="158" cy="54" r="3" fill="#b81e26" />
+              </g>
+
+              <!-- Bottom holly & pine twigs -->
+              <g opacity="0.88">
+                <path d="M84,274 Q122,292 170,334" fill="none" stroke="#6d563c" stroke-width="1.8" />
+                <path d="M78,284 Q38,298 14,322" fill="none" stroke="#6d563c" stroke-width="1.6" />
+                <g stroke="#446d3d" stroke-width="1.7" stroke-linecap="round">
+                  <line x1="110" y1="286" x2="128" y2="268" />
+                  <line x1="122" y1="294" x2="144" y2="278" />
+                  <line x1="134" y1="302" x2="158" y2="290" />
+                  <line x1="146" y1="312" x2="170" y2="306" />
+                  <line x1="104" y1="294" x2="108" y2="322" />
+                  <line x1="122" y1="306" x2="132" y2="334" />
+                  <line x1="56" y1="294" x2="36" y2="272" />
+                  <line x1="42" y1="302" x2="22" y2="292" />
+                </g>
+                <path d="M58,282 C38,274 20,282 8,294 C22,298 24,308 18,318 C36,312 52,314 64,318 C62,304 60,292 58,282 Z" fill="url(#pineGrad)" />
+                <path d="M76,292 C78,316 94,334 114,344 C104,328 112,320 120,312 C102,308 90,300 76,292 Z" fill="#527b4b" />
+                <circle cx="62" cy="288" r="5" fill="#be222a" />
+                <circle cx="60.5" cy="286.5" r="1.4" fill="#ff9ca0" />
+                <circle cx="54" cy="296" r="4.2" fill="#9c161d" />
+                <circle cx="148" cy="322" r="3.4" fill="#c02028" />
+                <circle cx="156" cy="316" r="2.8" fill="#a81820" />
+                <circle cx="156" cy="328" r="3" fill="#b81e26" />
+              </g>
+
+              <!-- Gold decorative speckles -->
+              <g fill="#c9a55c" opacity="0.65">
+                <circle cx="182" cy="52" r="2" />
+                <circle cx="196" cy="70" r="1.4" />
+                <circle cx="150" cy="84" r="1.6" />
+                <circle cx="28" cy="148" r="1.5" />
+                <circle cx="136" cy="248" r="1.6" />
+                <circle cx="188" cy="296" r="2" />
+                <circle cx="204" cy="320" r="1.4" />
+                <circle cx="24" cy="252" r="1.6" />
+              </g>
+
+              <!-- Realistic Satin Red Bow -->
+              <g transform="translate(82, 166)" filter="url(#bowShadow)">
+                <defs>
+                  <filter id="bowShadow" x="-30%" y="-30%" width="160%" height="180%">
+                    <feDropShadow dx="2" dy="6" stdDeviation="5" flood-color="rgba(60, 12, 12, 0.35)" />
+                  </filter>
+                </defs>
+                <!-- Left hanging tail -->
+                <path
+                  d="M-8,12 C-24,42 -36,78 -44,126 L-28,116 L-18,136 C-12,92 -4,52 6,16 Z"
+                  fill="url(#ribbonRed)"
+                />
+                <!-- Right hanging tail -->
+                <path
+                  d="M8,12 C26,46 38,84 48,132 L32,122 L20,140 C12,96 4,52 -4,16 Z"
+                  fill="url(#ribbonHi)"
+                />
+                <!-- Back loop shadows -->
+                <path
+                  d="M-4,0 C-40,-34 -72,-28 -68,-4 C-66,18 -36,24 -4,12 Z"
+                  fill="#6c0a10"
+                />
+                <path
+                  d="M4,0 C40,-34 72,-28 68,-4 C66,18 36,24 4,12 Z"
+                  fill="#6c0a10"
+                />
+                <!-- Left bow loop -->
+                <path
+                  d="M-2,2 C-28,-38 -74,-34 -68,-6 C-62,22 -24,20 -2,10 Z"
+                  fill="url(#ribbonHi)"
+                />
+                <path d="M-12,2 C-34,-18 -56,-18 -56,-6" fill="none" stroke="rgba(255,190,190,0.45)" stroke-width="3" stroke-linecap="round" />
+                <!-- Right bow loop -->
+                <path
+                  d="M2,2 C28,-38 74,-34 68,-6 C62,22 24,20 2,10 Z"
+                  fill="url(#ribbonRed)"
+                />
+                <path d="M12,2 C34,-18 56,-18 56,-6" fill="none" stroke="rgba(255,190,190,0.4)" stroke-width="3" stroke-linecap="round" />
+                <!-- Center knot -->
+                <rect x="-12" y="-11" width="24" height="26" rx="8" fill="url(#ribbonHi)" stroke="#700b11" stroke-width="1" />
+                <path d="M-6,-5 Q0,-2 6,-5" fill="none" stroke="rgba(255,210,210,0.5)" stroke-width="2" stroke-linecap="round" />
+              </g>
+
+              <!-- Tiny glossy red bauble hanging beneath bow -->
+              <g transform="translate(82, 232)">
+                <line x1="0" y1="-58" x2="0" y2="-16" stroke="#c89e4e" stroke-width="1.2" />
+                <rect x="-5" y="-20" width="10" height="6" rx="1.5" fill="#d4af5e" />
+                <circle cx="0" cy="0" r="18" fill="url(#ribbonHi)" />
+                <ellipse cx="-6" cy="-7" rx="5" ry="3.2" transform="rotate(-32 -6 -7)" fill="rgba(255,215,215,0.45)" />
+              </g>
+            </svg>
+          </div>
+        </div>
+
+        <!-- Book spine crease -->
+        <div class="book-crease" aria-hidden="true"></div>
+
+        <!-- Right Page: Stamp, wavy postmark & typewriter message -->
+        <div class="card-page card-right">
+          <!-- Postmark stamp top-right -->
+          <div class="postmark-area" aria-hidden="true">
+            <svg class="postmark-waves" viewBox="0 0 110 44" width="90" height="36">
+              <g fill="none" stroke="rgba(122, 92, 68, 0.42)" stroke-width="1.6">
+                <path d="M2,10 Q14,4 26,10 T50,10 T74,10 T98,10" />
+                <path d="M6,20 Q18,14 30,20 T54,20 T78,20 T102,20" />
+                <path d="M2,30 Q14,24 26,30 T50,30 T74,30 T98,30" />
+                <path d="M6,40 Q18,34 30,40 T54,40 T78,40 T102,40" />
+              </g>
+            </svg>
+            <div class="stamp-frame">
+              <svg viewBox="0 0 46 54" width="44" height="52">
+                <rect width="46" height="54" fill="#ebe3cf" />
+                <polygon points="23,9 14,23 32,23" fill="#4f7c46" />
+                <polygon points="23,17 11,33 35,33" fill="#3f6a38" />
+                <polygon points="23,26 9,42 37,42" fill="#2f572b" />
+                <rect x="20" y="42" width="6" height="6" fill="#704a2b" />
+                <circle cx="23" cy="8" r="2.2" fill="#d9a441" />
+                <circle cx="18" cy="28" r="1.6" fill="#c93136" />
+                <circle cx="28" cy="34" r="1.6" fill="#e0b548" />
+                <circle cx="20" cy="38" r="1.5" fill="#d43f44" />
+                <circle cx="27" cy="22" r="1.4" fill="#e8c35f" />
+              </svg>
+            </div>
+          </div>
+
+          <!-- Handwritten typewriter message -->
+          <div class="letter-content">
+            <h2 class="letter-heading" id="letterHeading"></h2>
+            <p class="letter-body" id="letterBody"></p>
+            <p class="letter-sign" id="letterSign"></p>
+          </div>
+
+          <!-- Faint heart doodles bottom-right -->
+          <svg class="corner-hearts" viewBox="0 0 80 56" width="66" height="46" aria-hidden="true">
+            <path d="M52,44 C46,38 36,34 36,26 C36,20 42,16 48,20 C51,22 52,25 52,25 C52,25 53,22 56,20 C62,16 68,20 68,26 C68,34 58,38 52,44 Z" fill="none" stroke="rgba(162, 118, 86, 0.35)" stroke-width="1.5" />
+            <path d="M22,42 C18,38 11,35 11,29 C11,25 15,22 19,25 C21,26 22,28 22,28 C22,28 23,26 25,25 C29,22 33,25 33,29 C33,35 26,38 22,42 Z" fill="none" stroke="rgba(162, 118, 86, 0.3)" stroke-width="1.3" />
+          </svg>
+        </div>
+
+        <button type="button" class="card-close-btn" id="cardCloseBtn" aria-label="Đóng thiệp">×</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="script.js?v=3"></script>
+</body>
+</html>
